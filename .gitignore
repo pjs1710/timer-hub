@@ -37,3 +37,6 @@ Thumbs.db
 
 # dev-only sample media for /dev/preview
 /public/dev-samples/
+
+# 외부 캐릭터 이미지 등 공개하면 안 되는 에셋 (CLAUDE.md §2)
+/public/assets/
