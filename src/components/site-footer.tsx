@@ -1,7 +1,6 @@
 import { ArrowUp, AtSign } from "lucide-react";
 
 import { Logo } from "@/components/logo";
-import { ParticlesToggle } from "@/components/particles-toggle";
 import { siteConfig } from "@/config/site";
 
 /** Cache Components: 현재 시각은 캐시 함수 안에서 읽는다 (빌드·재검증 시점 기준). */
@@ -18,7 +17,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-section border-t border-border">
-      <div className="container-page flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-page flex flex-col gap-4 pt-8 pb-24 sm:flex-row sm:pb-8 sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <Logo className="text-sm" />
           <p className="text-sm text-muted-foreground">
@@ -26,7 +25,6 @@ export async function SiteFooter() {
           </p>
         </div>
         <div className="-mx-2 flex flex-wrap items-center gap-x-1">
-          <ParticlesToggle className={footerLink} />
           <a
             href={siteConfig.instagram.href}
             target="_blank"

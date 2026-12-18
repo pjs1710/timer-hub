@@ -1,14 +1,41 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Droplets, Flower2, Leaf, Snowflake, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  CircleSlash,
+  CloudRain,
+  Droplets,
+  Flower2,
+  Leaf,
+  Snowflake,
+  type LucideIcon,
+} from "lucide-react";
 
 import {
-  currentSeason,
-  readParticlesEnabled,
-  subscribeParticlesEnabled,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  isSeasonChoice,
+  readActiveSeason,
+  readReducedMotion,
+  readSeasonChoice,
+  SEASON_LABEL,
+  SEASONS,
+  readTodaySeason,
+  subscribeNever,
+  storeSeasonChoice,
+  subscribeReducedMotion,
+  subscribeSeasonChoice,
   type Season,
+  type SeasonChoice,
 } from "@/lib/season";
+import { cn } from "@/lib/utils";
 
 type Theme = "dark" | "light";
 
@@ -363,33 +390,35 @@ function readTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 }
 
-const getServerEnabled = () => false;
+// 서버 렌더 스냅샷: 아무것도 그리지 않음 → 하이드레이션 후 실제 값으로 다시 그린다
+const getServerActive = (): Season | "off" => "off";
+const getServerChoice = (): SeasonChoice => "auto";
+const getServerReduced = () => false;
+const getServerToday = (): Season | null => null;
 
 /**
  * 계절 파티클 (CLAUDE.md §5-5).
  * 봄 벚꽃잎 · 여름 비 · 가을 낙엽 · 겨울 눈이 떨어지고, [data-pile] 제목 글자 위에 쌓인다.
- * 쌓인 것은 오른쪽 아래 버튼으로 치울 수 있다.
- * reduced-motion·끄기 설정에서는 그리지 않고, 숨겨진 탭에서는 멈춘다.
+ * 오른쪽 아래 버튼으로 계절을 바꾸거나 끄고, 쌓인 것을 치운다.
+ * reduced-motion·끄기에서는 그리지 않고, 숨겨진 탭에서는 멈춘다.
  */
 export function SeasonalParticles() {
-  const enabled = useSyncExternalStore(subscribeParticlesEnabled, readParticlesEnabled, getServerEnabled);
+  const choice = useSyncExternalStore(subscribeSeasonChoice, readSeasonChoice, getServerChoice);
+  const active = useSyncExternalStore(subscribeSeasonChoice, readActiveSeason, getServerActive);
+  const reduced = useSyncExternalStore(subscribeReducedMotion, readReducedMotion, getServerReduced);
+  const season: Season | null = active === "off" || reduced ? null : active;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const clearRequested = useRef(false);
-  const [season, setSeason] = useState<Season | null>(null);
   const [hasPile, setHasPile] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!enabled || !canvas) return;
-
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionQuery.matches) return;
+    if (!season || !canvas) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const season = currentSeason();
-    setSeason(season);
     const range = document.createRange();
     let theme = readTheme();
     let w = 0;
@@ -556,13 +585,6 @@ export function SeasonalParticles() {
     };
 
     const onVisibility = () => (document.hidden ? stop() : start());
-    const onMotionChange = () => {
-      if (motionQuery.matches) {
-        stop();
-        ctx.clearRect(0, 0, w, h);
-        notifyPile(false);
-      } else start();
-    };
     const themeObserver = new MutationObserver(() => {
       const next = readTheme();
       if (next === theme) return;
@@ -583,7 +605,6 @@ export function SeasonalParticles() {
 
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", onVisibility);
-    motionQuery.addEventListener("change", onMotionChange);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     return () => {
@@ -592,37 +613,103 @@ export function SeasonalParticles() {
       else globalThis.clearTimeout(idle);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
-      motionQuery.removeEventListener("change", onMotionChange);
       themeObserver.disconnect();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       setHasPile(false);
     };
-  }, [enabled]);
+  }, [season]);
 
-  if (!enabled) return null;
-
-  const clear = season ? CLEAR_LABEL[season] : null;
-  const ClearIcon = clear?.icon;
+  const clear = season && hasPile ? CLEAR_LABEL[season] : null;
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-30 h-full w-full"
-      />
-      {clear && ClearIcon && hasPile ? (
-        <button
-          type="button"
-          onClick={() => {
-            clearRequested.current = true;
-          }}
-          className="fixed right-4 bottom-4 z-40 inline-flex h-touch items-center gap-2 rounded-full border border-border bg-popover/90 px-4 text-sm font-medium text-popover-foreground shadow-lg backdrop-blur-md transition-colors duration-fast ease-standard animate-in fade-in slide-in-from-bottom-2 hover:bg-muted sm:right-6 sm:bottom-6"
-        >
-          <ClearIcon className="size-4" aria-hidden />
-          {clear.text}
-        </button>
+      {season ? (
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-30 h-full w-full"
+        />
       ) : null}
+      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 sm:right-6 sm:bottom-6">
+        {clear ? (
+          <button
+            type="button"
+            onClick={() => {
+              clearRequested.current = true;
+            }}
+            className={cn(floatingSurface, "h-touch gap-2 px-4 text-sm font-medium animate-in fade-in slide-in-from-bottom-2")}
+          >
+            <clear.icon className="size-4" aria-hidden />
+            {clear.text}
+          </button>
+        ) : null}
+        <SeasonMenu choice={choice} active={active} reduced={reduced} />
+      </div>
     </>
+  );
+}
+
+const floatingSurface =
+  "inline-flex items-center justify-center rounded-full border border-border bg-popover/90 text-popover-foreground shadow-lg backdrop-blur-md transition-colors duration-fast ease-standard hover:bg-muted";
+
+const CHOICE_ICON: Record<SeasonChoice, LucideIcon> = {
+  auto: CalendarDays,
+  spring: Flower2,
+  summer: CloudRain,
+  autumn: Leaf,
+  winter: Snowflake,
+  off: CircleSlash,
+};
+
+/** 계절 선택 메뉴 (자동 / 봄 / 여름 / 가을 / 겨울 / 끄기) */
+function SeasonMenu({
+  choice,
+  active,
+  reduced,
+}: {
+  choice: SeasonChoice;
+  active: Season | "off";
+  reduced: boolean;
+}) {
+  const TriggerIcon = active === "off" ? CircleSlash : CHOICE_ICON[active];
+  const current =
+    active === "off" ? "꺼짐" : `${SEASON_LABEL[active]}${choice === "auto" ? " (자동)" : ""}`;
+  const today = useSyncExternalStore(subscribeNever, readTodaySeason, getServerToday);
+  const autoLabel = today ? `자동 (오늘 기준 ${SEASON_LABEL[today]})` : "자동";
+
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        aria-label={`계절 효과: ${current}. 바꾸기`}
+        title={`계절 효과: ${current}`}
+        className={cn(floatingSurface, "size-touch data-[state=open]:bg-muted")}
+      >
+        <TriggerIcon className="size-5" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="end" sideOffset={8} className="w-56">
+        <DropdownMenuLabel>계절 효과</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={choice}
+          onValueChange={(value) => {
+            if (isSeasonChoice(value)) storeSeasonChoice(value);
+          }}
+        >
+          {(["auto", ...SEASONS, "off"] as const).map((value) => {
+            const Icon = CHOICE_ICON[value];
+            return (
+              <DropdownMenuRadioItem key={value} value={value} className="min-h-11 gap-2.5 px-2.5">
+                <Icon className="size-4 text-muted-foreground" aria-hidden />
+                {value === "auto" ? autoLabel : value === "off" ? "끄기" : SEASON_LABEL[value]}
+              </DropdownMenuRadioItem>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+        {reduced ? (
+          <p className="px-2.5 pt-1 pb-2 text-xs text-muted-foreground">
+            기기의 ‘동작 줄이기’ 설정이 켜져 있어 효과가 보이지 않아요.
+          </p>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

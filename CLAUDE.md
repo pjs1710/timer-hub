@@ -78,8 +78,9 @@
     - 쌓인 것이 있으면 오른쪽 아래에 치우기 버튼(눈 치우기/벚꽃잎 쓸기/빗방울 닦기/낙엽 쓸기). 누르면 쌓인 것이 떨어져 나감
     - 리사이즈 등으로 줄 구성이 바뀌면 쌓인 것은 초기화
     - prefers-reduced-motion이면 끔. 탭이 숨겨지면 멈춤. 첫 렌더 이후(idle) 시작해 LCP에 영향 없게
-    - 화면 크기에 비례해 개수 제한 (모바일 성능). 푸터에 끄기/켜기 토글 (localStorage, try/catch)
-    - `?season=spring|summer|autumn|winter`로 미리보기
+    - 화면 크기에 비례해 개수 제한 (모바일 성능)
+    - 오른쪽 아래 계절 버튼 → 메뉴(자동 / 봄 / 여름 / 가을 / 겨울 / 끄기). 선택은 localStorage `season-choice`에 저장 (try/catch)
+    - 자동일 때만 `?season=spring|summer|autumn|winter`로 미리보기
 
 ### 5-6. 디자인 토큰과 접근성
 - 다크 기본(#191d20) + 라이트 테마, system 기본값, 첫 렌더에서 테마가 깜빡이지 않게 처리
