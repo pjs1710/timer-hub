@@ -7,6 +7,7 @@
 
 ## 1. 프로젝트 개요
 - 목적: 직접 만든 토이 프로젝트(Windows 앱, 웹앱, 미니게임)를 무료로 배포하고 관리하는 링크 허브 겸 포트폴리오
+- 프로젝트 목록은 빈 상태로 시작하고, 프로젝트를 하나씩 추가한다. 각 프로젝트는 데모 영상으로 어떤 프로젝트인지 설명한다 (§6 `demo`)
 - 유입 경로: 인스타그램 프로필 링크 → 모바일 인앱 브라우저 방문이 대부분
 - 참고 사이트: hyeon-bit.vercel.app
     - 가져올 것: 정보 구조만 (원페이지, 상단 바, 히어로, 프로젝트 카드 목록, Contact, 푸터)
@@ -52,7 +53,9 @@
 ### 5-2. 탐색
 - 필터 칩: 전체 / Windows / Mac / Web / 게임 (layout 애니메이션)
 - ⌘K / Ctrl+K 커맨드 팔레트: 프로젝트 검색 + 바로 실행/다운로드
-- 미리보기 영상(webm, muted, loop): 데스크톱은 hover, 모바일은 화면 진입 시 재생
+- 데모 영상(§6 `demo`)
+    - 카드: 파일 영상이면 muted loop 미리보기. 데스크톱은 hover, 모바일은 화면 진입 시 재생. YouTube면 썸네일만 표시
+    - 상세 화면: 컨트롤이 있는 플레이어로 전체 재생 (YouTube는 youtube-nocookie 임베드, 클릭 전까지 iframe을 로드하지 않음)
 
 ### 5-3. 다운로드 흐름
 - User-Agent로 OS를 감지해 맞는 빌드를 주 버튼으로 강조하고, 나머지는 "다른 버전"으로 접기
@@ -68,7 +71,12 @@
 ### 5-5. 히어로 마스코트
 - 오리지널 SVG 마스코트가 커서나 스크롤에 반응
 - 마스코트를 클릭하면 랜덤 프로젝트를 추천하는 이스터에그
-- 계절 파티클 효과는 쓰지 않는다 (참고 사이트와 차별화)
+- 계절 파티클 효과 (사용자 결정으로 추가, 2026-12-18)
+    - 한국 기준 계절: 봄(3~5월) 꽃잎, 여름(6~8월) 반딧불, 가을(9~11월) 낙엽, 겨울(12~2월) 눈
+    - 콘텐츠 뒤 배경 레이어(canvas, pointer-events 없음). 다크/라이트 테마 모두에서 보이는 색
+    - prefers-reduced-motion이면 끔. 탭이 숨겨지면 멈춤. 첫 렌더 이후(idle) 시작해 LCP에 영향 없게
+    - 화면 크기에 비례해 개수 제한 (모바일 성능). 푸터에 끄기/켜기 토글 (localStorage, try/catch)
+    - `?season=spring|summer|autumn|winter`로 미리보기
 
 ### 5-6. 디자인 토큰과 접근성
 - 다크 기본(#191d20) + 라이트 테마, system 기본값, 첫 렌더에서 테마가 깜빡이지 않게 처리
@@ -92,6 +100,10 @@ interface DownloadAsset {
   sha256?: string;
 }
 
+type DemoVideo =
+  | { kind: 'file'; src: string; poster?: string }  // /projects/demos/{slug}.webm|mp4 (짧은 영상, 10MB 이하 권장)
+  | { kind: 'youtube'; url: string };               // 긴 설명 영상
+
 interface Project {
   slug: string;
   title: string;
@@ -99,7 +111,7 @@ interface Project {
   category: Category;
   platforms: Platform[];
   cover?: string;          // /projects/covers/{slug}.webp
-  previewVideo?: string;   // /projects/previews/{slug}.webm
+  demo?: DemoVideo;        // 프로젝트 설명 영상
   primary: { kind: ActionKind; label: string; href: string };
   downloads?: DownloadAsset[];
   detailHref?: string;     // 외부 문서(Notion 등)를 쓸 때
@@ -115,7 +127,8 @@ interface Project {
 
 - 정렬: order 오름차순, 같으면 updatedAt 내림차순. hidden이면 렌더링하지 않음
 - 설치 파일은 저장소에 커밋하지 않는다. `https://github.com/{user}/{repo}/releases/latest/download/{file}` 형태로 연결
-- 샘플 데이터는 가상 프로젝트 3개 (windows-portable, web, mobile-web). 기존 IP 이름은 사용하지 않음
+- 프로젝트 배열은 빈 상태로 시작한다. 파일 안에 주석으로 추가 예시 템플릿을 둔다
+- 프로젝트가 0개면 빈 상태 화면을 보여 주고, 필터 칩·타임라인은 숨긴다
 
 ## 7. MCP 구성
 프로젝트 루트의 `.mcp.json`:
@@ -146,8 +159,8 @@ interface Project {
 각 Phase가 끝나면 검수 결과를 보고하고 사용자 확인을 기다린다.
 
 - **Phase 1. 기반**: create-next-app, Tailwind, shadcn init, 디자인 토큰, 테마 토글, 폰트, 레이아웃(상단 바/푸터), projects.ts 타입과 샘플 데이터
-- **Phase 2. 목록**: 히어로(마스코트는 일단 placeholder), 업데이트 타임라인, 필터 칩, bento 카드 그리드, stagger 등장
-- **Phase 3. 상세와 전환**: /projects/[slug] 정적 생성, intercepting route 모달, 모바일 바텀시트, shared element 전환, 커맨드 팔레트
+- **Phase 2. 목록**: 히어로(마스코트는 일단 placeholder), 계절 파티클, 빈 상태 화면, 업데이트 타임라인, 필터 칩, bento 카드 그리드(데모 영상 미리보기), stagger 등장
+- **Phase 3. 상세와 전환**: /projects/[slug] 정적 생성, 데모 영상 플레이어, intercepting route 모달, 모바일 바텀시트, shared element 전환, 커맨드 팔레트
 - **Phase 4. 다운로드 UX**: OS 감지, 인앱 브라우저 배너, PC에서 열기, 토스트, 해시 복사, 분석 이벤트
 - **Phase 5. 마감**: 오리지널 마스코트 인터랙션, 메타데이터/OG 이미지/favicon, README(프로젝트 추가 체크리스트), Vercel 배포
 

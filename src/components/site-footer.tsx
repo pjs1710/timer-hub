@@ -1,6 +1,7 @@
 import { ArrowUp, AtSign } from "lucide-react";
 
 import { Logo } from "@/components/logo";
+import { ParticlesToggle } from "@/components/particles-toggle";
 import { siteConfig } from "@/config/site";
 
 /** Cache Components: 현재 시각은 캐시 함수 안에서 읽는다 (빌드·재검증 시점 기준). */
@@ -24,7 +25,8 @@ export async function SiteFooter() {
             © <span className="tabular-nums">{year}</span> {siteConfig.name}
           </p>
         </div>
-        <div className="-mx-2 flex items-center gap-1">
+        <div className="-mx-2 flex flex-wrap items-center gap-x-1">
+          <ParticlesToggle className={footerLink} />
           <a
             href={siteConfig.instagram.href}
             target="_blank"
