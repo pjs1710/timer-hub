@@ -13,7 +13,7 @@ export default function HomePage() {
   return (
     <>
       <section aria-labelledby="hero-title" className="container-page pt-12 pb-8 sm:pt-20">
-        <h1 id="hero-title" className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+        <h1 id="hero-title" data-pile className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
           안녕하세요, 직접 만든 작은 앱들을 모아 둔 곳이에요.
         </h1>
         <p className="mt-4 max-w-prose text-base text-muted-foreground sm:text-lg">
@@ -22,7 +22,7 @@ export default function HomePage() {
       </section>
 
       <section id="projects" aria-labelledby="projects-title" className="container-page mt-section">
-        <h2 id="projects-title" className="text-xl font-semibold sm:text-2xl">
+        <h2 id="projects-title" data-pile className="text-xl font-semibold sm:text-2xl">
           프로젝트
         </h2>
         {projects.length === 0 ? (
@@ -30,7 +30,7 @@ export default function HomePage() {
             <span className="flex size-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
               <Hammer className="size-6" aria-hidden />
             </span>
-            <p className="mt-5 text-lg font-semibold">첫 프로젝트를 준비하고 있어요</p>
+            <p data-pile className="mt-5 text-lg font-semibold">첫 프로젝트를 준비하고 있어요</p>
             <p className="mt-2 max-w-sm text-sm text-muted-foreground">
               완성되는 대로 하나씩 올리고, 짧은 데모 영상으로 어떤 앱인지 보여 드릴게요.
             </p>
@@ -61,7 +61,7 @@ export default function HomePage() {
       </section>
 
       <section id="contact" aria-labelledby="contact-title" className="container-page mt-section">
-        <h2 id="contact-title" className="text-xl font-semibold sm:text-2xl">
+        <h2 id="contact-title" data-pile className="text-xl font-semibold sm:text-2xl">
           문의
         </h2>
         <p className="mt-3 text-muted-foreground">
