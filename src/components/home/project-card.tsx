@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ArrowUpRight, Download, ExternalLink, FileText, Gamepad2, type LucideIcon } from "lucide-react";
 
 import type { ActionKind, Project } from "@/data/projects";
+import { DownloadLink } from "@/components/project/download-link";
 import { NewSinceVisitDot } from "@/components/home/new-since-visit-dot";
 import { ProjectMedia } from "@/components/home/project-media";
 import { SharedElement } from "@/components/project/shared-element";
@@ -33,6 +34,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
   const params = useParams<{ slug?: string }>();
   const detailOpen = params?.slug === project.slug;
   const ActionIcon = ACTION_ICON[project.primary.kind];
+  const PrimaryLink = project.primary.kind === "download" ? DownloadLink : "a";
   const firstSize = project.downloads?.find((d) => d.sizeBytes)?.sizeBytes;
   const detailHref = project.detailHref ?? `/projects/${project.slug}`;
   const detailExternal = Boolean(project.detailHref);
@@ -108,7 +110,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
         </p>
 
         <div className="mt-auto flex gap-2 pt-5">
-          <a
+          <PrimaryLink
             href={project.primary.href}
             target="_blank"
             rel="noopener noreferrer"
@@ -117,7 +119,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
             <ActionIcon className="size-4" aria-hidden />
             {project.primary.label}
             <span className="sr-only"> (새 창)</span>
-          </a>
+          </PrimaryLink>
           {detailExternal ? (
             <a
               href={detailHref}

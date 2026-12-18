@@ -1,7 +1,9 @@
-import { ArrowUpRight, Download, ExternalLink, FileText, Gamepad2, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Download, ExternalLink, FileText, Gamepad2, ShieldAlert, type LucideIcon } from "lucide-react";
 
 import type { ActionKind, Project } from "@/data/projects";
 import { DemoPlayer } from "@/components/project/demo-player";
+import { DownloadLink, WINDOWS_WARNING_HREF } from "@/components/project/download-link";
 import { SharedElement } from "@/components/project/shared-element";
 import { mediaTransitionName, titleTransitionName } from "@/lib/transition-names";
 import { formatBytes, formatDate, PLATFORM_LABEL, STATUS_LABEL } from "@/lib/project-meta";
@@ -25,6 +27,7 @@ export function ProjectDetail({ project, variant }: { project: Project; variant:
   const Section = variant === "page" ? "h2" : "h3";
   const morph = variant === "page" ? "always" : "desktop";
   const ActionIcon = ACTION_ICON[project.primary.kind];
+  const PrimaryLink = project.primary.kind === "download" ? DownloadLink : "a";
 
   return (
     <article aria-labelledby="project-detail-title">
@@ -72,7 +75,7 @@ export function ProjectDetail({ project, variant }: { project: Project; variant:
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <a
+          <PrimaryLink
             href={project.primary.href}
             target="_blank"
             rel="noopener noreferrer"
@@ -81,7 +84,7 @@ export function ProjectDetail({ project, variant }: { project: Project; variant:
             <ActionIcon className="size-4" aria-hidden />
             {project.primary.label}
             <span className="sr-only"> (새 창)</span>
-          </a>
+          </PrimaryLink>
           {project.detailHref ? (
             <a
               href={project.detailHref}
@@ -117,17 +120,25 @@ export function ProjectDetail({ project, variant }: { project: Project; variant:
                         </p>
                       ) : null}
                     </div>
-                    <a
+                    <DownloadLink
                       href={d.href}
+                      fileName={d.fileName}
                       className="inline-flex h-touch shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-medium transition-colors duration-fast hover:bg-muted"
                     >
                       <Download className="size-4" aria-hidden />
                       다운로드
                       <span className="sr-only"> {d.fileName}</span>
-                    </a>
+                    </DownloadLink>
                   </li>
                 ))}
               </ul>
+              <Link
+                href={WINDOWS_WARNING_HREF}
+                className="mt-2 inline-flex h-touch items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors duration-fast hover:text-foreground hover:underline"
+              >
+                <ShieldAlert className="size-4" aria-hidden />
+                Windows에서 실행이 막히나요?
+              </Link>
             </section>
           ) : null}
 

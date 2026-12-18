@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 
 import { SeasonalParticles } from "@/components/seasonal-particles";
 import { SiteFooter } from "@/components/site-footer";
+import { Toaster } from "@/components/toaster";
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/config/site";
 import { DEFAULT_RESOLVED_THEME, themeInitScript } from "@/lib/theme";
@@ -61,6 +62,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         {modal}
+        <Toaster />
       </body>
     </html>
   );

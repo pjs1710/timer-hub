@@ -25,7 +25,7 @@
 - 애니메이션: motion (구 Framer Motion)
 - UI 기본 컴포넌트: shadcn/ui (Dialog, Drawer, Command, Toast, Tabs)
 - 폰트: Pretendard Variable, 숫자는 tabular-nums
-- 분석: Vercel Web Analytics + 다운로드 클릭 커스텀 이벤트
+- 분석: 사용하지 않음 (2026-12-18 결정, 필요해지면 Vercel Web Analytics)
 - 개발 환경: IntelliJ IDEA 2026.1 이상 (무료 JS/TS/React 지원), Claude Code JetBrains 플러그인
 - 패키지 매니저: pnpm (없으면 npm)
 
@@ -58,11 +58,9 @@
     - 상세 화면: 컨트롤이 있는 플레이어로 전체 재생 (YouTube는 youtube-nocookie 임베드, 클릭 전까지 iframe을 로드하지 않음)
 
 ### 5-3. 다운로드 흐름
-- User-Agent로 OS를 감지해 맞는 빌드를 주 버튼으로 강조하고, 나머지는 "다른 버전"으로 접기
-- 모바일에서 데스크톱 전용 앱을 열면 다운로드 대신 "PC에서 열기" 안내 (링크 복사 + Web Share API)
-- 인스타그램/카카오톡 인앱 브라우저를 감지하면 상단 배너로 "외부 브라우저에서 열기" 안내 (인앱 브라우저에서는 다운로드가 막히는 경우가 많음)
-- 버튼 옆에 버전, 파일 크기, 업데이트일 표시. 클릭하면 토스트 + SmartScreen 안내 링크
-- 상세 화면: 설치 방법, 시스템 요구사항, 변경 이력, SHA-256 해시(복사 버튼)
+- 버튼 옆에 버전, 파일 크기, 업데이트일 표시. 다운로드를 누르면 토스트 + Windows 경고 안내 링크(`/help/windows-warning`: SmartScreen, 브라우저 다운로드 경고, 인앱 브라우저, 해시 확인)
+- 상세 화면: 설치 방법, 시스템 요구사항, 변경 이력, SHA-256 해시(표시만)
+- 하지 않기로 함 (2026-12-18 결정, 필요해지면 다시 검토): OS 감지로 주 버튼 바꾸기, 모바일 "PC에서 열기", 인앱 브라우저 배너, 해시 복사 버튼, 분석 이벤트
 
 ### 5-4. 업데이트 피드
 - 히어로 아래 가로 타임라인 (updatedAt 기준 최신 5개)
@@ -159,7 +157,7 @@ interface Project {
 | shadcn | 컴포넌트 검색과 설치 | Dialog, Drawer, Command, Toast 추가 시. props를 추측하지 말고 MCP로 확인 |
 | Magic UI | 애니메이션과 배경 효과 | 히어로와 bento에만 제한적으로 사용 (남발 금지) |
 | Playwright | 반응형과 상호작용 검수 | 각 Phase 끝에 360/768/1440px 확인 |
-| Chrome DevTools | 성능 trace, Core Web Vitals | Phase 4와 배포 전 |
+| Chrome DevTools | 성능 trace, Core Web Vitals | Phase 5 배포 전 |
 
 ## 8. 작업 Phase
 각 Phase가 끝나면 검수 결과를 보고하고 사용자 확인을 기다린다.
@@ -167,7 +165,7 @@ interface Project {
 - **Phase 1. 기반**: create-next-app, Tailwind, shadcn init, 디자인 토큰, 테마 토글, 폰트, 레이아웃(상단 바/푸터), projects.ts 타입과 샘플 데이터
 - **Phase 2. 목록**: 히어로(마스코트는 일단 placeholder), 계절 파티클, 빈 상태 화면, 업데이트 타임라인, 필터 칩, bento 카드 그리드(데모 영상 미리보기), stagger 등장
 - **Phase 3. 상세와 전환**: /projects/[slug] 정적 생성, 데모 영상 플레이어, intercepting route 모달, 모바일 바텀시트, shared element 전환, 커맨드 팔레트
-- **Phase 4. 다운로드 UX**: OS 감지, 인앱 브라우저 배너, PC에서 열기, 토스트, 해시 복사, 분석 이벤트
+- **Phase 4. 다운로드 UX**: 다운로드 토스트, Windows 경고 안내 페이지 (나머지는 §5-3에 따라 제외)
 - **Phase 5. 마감**: 오리지널 마스코트 인터랙션, 메타데이터/OG 이미지/favicon, README(프로젝트 추가 체크리스트), Vercel 배포
 
 ## 9. 완료 기준 (Definition of Done)
@@ -189,3 +187,4 @@ interface Project {
 |---|---|---|---|
 | 2026-12-18 | Phase 1 | 완료. Next.js 16.5.3 + Tailwind v4 + shadcn(radix-nova) 초기화, 디자인 토큰(색/간격/radius/모션), data-theme 테마 토글(system/light/dark, 깜빡임 방지 인라인 스크립트), Pretendard Variable, 상단 바/푸터, projects.ts 타입+샘플 3개, vercel.json(framework: nextjs), .mcp.json. typecheck/lint/build 통과, 360/768/1440px 가로 넘침 없음, 터치 타깃 44px, 키보드 탭 순서 확인 | Phase 2: 히어로, 업데이트 타임라인, 필터 칩, bento 그리드, stagger (motion 설치) |
 | 2026-12-18 | Phase 2 | 완료. 계절 파티클(벚꽃/비/낙엽/눈, 제목 위에 쌓임, 치우기 버튼, 계절 선택 메뉴), 히어로+마스코트 placeholder, 업데이트 타임라인(지난 방문 이후 점), 필터 칩(layoutId), bento 그리드(큰 카드 2×2), 데모 영상 미리보기(데스크톱 hover/모바일 화면 진입), stagger 등장. 프로젝트 0개면 빈 상태. 개발 전용 `/dev/preview`(가상 데이터, 프로덕션 404). 차이: 카드 제목은 섹션 h2 아래라 h3, 썸네일 blur placeholder 대신 bg-muted | Phase 3: /projects/[slug], 데모 영상 플레이어, 모달/바텀시트, shared element 전환, 커맨드 팔레트 || 2026-12-18 | Phase 3 | 완료. Mac 제거(타입·필터·샘플), /projects/[slug] 정적 생성(0개면 placeholder→404), 상세 화면(데모 플레이어: 파일 controls / YouTube는 클릭 시 youtube-nocookie 로드, 다운로드·해시 표시·설치 방법·요구사항·변경 이력), intercepting route 모달(데스크톱 Dialog, 768px 미만 vaul 바텀시트, 닫기·Esc·스와이프·뒤로가기 → router.back), React `<ViewTransition>` shared element(썸네일·제목, 모바일 시트는 morph 없음, reduced-motion 시 0s), ⌘K/Ctrl+K 커맨드 팔레트(상세 열기 + 바로 실행). 개발 모드에서는 상세·검색에 가상 프로젝트 포함. 알려진 점: 개발 서버에서 instant-navigation 경고(`instant = false`가 적용되지 않음, 개발 전용·빌드 무관), 없는 slug는 스트리밍 특성상 404 화면이지만 HTTP 200 + noindex | Phase 4: OS 감지, 인앱 브라우저 배너, PC에서 열기, 토스트, 해시 복사, 분석 이벤트 |
+| 2026-12-18 | Phase 4 | 완료(범위 축소). sonner 토스트(사이트 테마를 따름, 상단 바 아래 가운데), 다운로드 클릭 시 "다운로드를 시작했어요" + "안내 보기", `/help/windows-warning` 안내 페이지, 상세 화면 다운로드 목록 아래 안내 링크, 커맨드 팔레트 다운로드에도 토스트. 문의 정보(인스타 @j_5eong2, 이메일 2개, GitHub) 반영 | Phase 5: 오리지널 마스코트 인터랙션, 메타데이터/OG 이미지, README |

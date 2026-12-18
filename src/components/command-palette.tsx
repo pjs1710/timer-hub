@@ -21,6 +21,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { useDownloadToast } from "@/components/project/download-link";
 import { catalog } from "@/data/catalog";
 import type { ActionKind } from "@/data/projects";
 import { PLATFORM_LABEL } from "@/lib/project-meta";
@@ -51,6 +52,7 @@ const readIsApple = () => {
 export function CommandPalette({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const notifyDownload = useDownloadToast();
   const isApple = useSyncExternalStore(subscribeNever, readIsApple, () => false);
   const shortcut = isApple ? "⌘K" : "Ctrl K";
 
@@ -131,7 +133,12 @@ export function CommandPalette({ className }: { className?: string }) {
                       key={`run-${p.slug}`}
                       value={`run-${p.slug}`}
                       keywords={[p.title, p.primary.label]}
-                      onSelect={() => run(() => window.open(p.primary.href, "_blank", "noopener,noreferrer"))}
+                      onSelect={() =>
+                        run(() => {
+                          window.open(p.primary.href, "_blank", "noopener,noreferrer");
+                          if (p.primary.kind === "download") notifyDownload();
+                        })
+                      }
                       className="min-h-11"
                     >
                       <Icon className="text-muted-foreground" aria-hidden />
