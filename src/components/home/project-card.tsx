@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, Download, ExternalLink, FileText, Gamepad2, type LucideIcon } from "lucide-react";
 
 import type { ActionKind, Project } from "@/data/projects";
 import { NewSinceVisitDot } from "@/components/home/new-since-visit-dot";
 import { ProjectMedia } from "@/components/home/project-media";
+import { SharedElement } from "@/components/project/shared-element";
+import { mediaTransitionName, titleTransitionName } from "@/lib/transition-names";
 import { formatBytes, formatDate, PLATFORM_LABEL, STATUS_LABEL } from "@/lib/project-meta";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +29,9 @@ const STATUS_STYLE: Record<NonNullable<Project["status"]>, string> = {
 
 export function ProjectCard({ project, priority }: { project: Project; priority?: boolean }) {
   const [active, setActive] = useState(false);
+  // 이 카드의 상세가 열려 있으면 전환 이름을 상세 화면에 넘긴다 (같은 이름이 두 개면 전환이 깨진다)
+  const params = useParams<{ slug?: string }>();
+  const detailOpen = params?.slug === project.slug;
   const ActionIcon = ACTION_ICON[project.primary.kind];
   const firstSize = project.downloads?.find((d) => d.sizeBytes)?.sizeBytes;
   const detailHref = project.detailHref ?? `/projects/${project.slug}`;
@@ -46,6 +52,7 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
       }}
       className="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-[border-color,box-shadow] duration-base ease-standard hover:border-primary/40 hover:shadow-lg focus-within:border-primary/40"
     >
+      <SharedElement name={mediaTransitionName(project.slug)} enabled={!detailOpen}>
       <div
         className={cn(
           "relative aspect-video overflow-hidden bg-muted",
@@ -64,8 +71,13 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
             {STATUS_LABEL[project.status]}
           </span>
         ) : null}
+        {!detailExternal ? (
+          // 썸네일을 눌러도 상세가 열린다 (키보드는 아래 '상세' 버튼으로)
+          <Link href={detailHref} tabIndex={-1} aria-hidden className="absolute inset-0" />
+        ) : null}
         <NewSinceVisitDot updatedAt={project.updatedAt} className="absolute top-3 right-3" />
       </div>
+      </SharedElement>
 
       <div className={cn("flex flex-col p-5", !project.featured && "flex-1")}>
         <ul className="flex flex-wrap gap-1.5" aria-label="플랫폼">
@@ -79,9 +91,11 @@ export function ProjectCard({ project, priority }: { project: Project; priority?
           ))}
         </ul>
 
-        <h3 id={`p-${project.slug}-title`} className="mt-3 text-lg font-semibold tracking-tight">
-          {project.title}
-        </h3>
+        <SharedElement name={titleTransitionName(project.slug)} enabled={!detailOpen}>
+          <h3 id={`p-${project.slug}-title`} className="mt-3 w-fit text-lg font-semibold tracking-tight">
+            {project.title}
+          </h3>
+        </SharedElement>
         <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{project.summary}</p>
 
         <p className="mt-3 flex flex-wrap gap-x-2 text-xs text-muted-foreground tabular-nums">

@@ -3,7 +3,6 @@ import type { ActionKind, Platform, Project, ProjectStatus } from "@/data/projec
 export const PLATFORM_LABEL: Record<Platform, string> = {
   "windows-portable": "Windows",
   "windows-installer": "Windows 설치형",
-  mac: "Mac",
   web: "Web",
   "mobile-web": "모바일 웹",
 };
@@ -23,12 +22,11 @@ export const ACTION_LABEL: Record<ActionKind, string> = {
 };
 
 // ── 필터 칩 (CLAUDE.md §5-2) ─────────────────────────────────
-export type FilterId = "all" | "windows" | "mac" | "web" | "game";
+export type FilterId = "all" | "windows" | "web" | "game";
 
 export const FILTERS: readonly { id: FilterId; label: string }[] = [
   { id: "all", label: "전체" },
   { id: "windows", label: "Windows" },
-  { id: "mac", label: "Mac" },
   { id: "web", label: "Web" },
   { id: "game", label: "게임" },
 ];
@@ -39,8 +37,6 @@ export function matchesFilter(filter: FilterId, project: Project): boolean {
       return true;
     case "windows":
       return project.platforms.some((p) => p === "windows-portable" || p === "windows-installer");
-    case "mac":
-      return project.platforms.includes("mac");
     case "web":
       return project.platforms.some((p) => p === "web" || p === "mobile-web");
     case "game":

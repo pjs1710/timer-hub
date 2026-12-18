@@ -7,7 +7,6 @@
 export type Platform =
   | "windows-portable"
   | "windows-installer"
-  | "mac"
   | "web"
   | "mobile-web";
 export type ActionKind = "download" | "web" | "game" | "docs";
@@ -51,6 +50,10 @@ export interface Project {
   downloads?: DownloadAsset[];
   /** 외부 문서(Notion 등)를 쓸 때 */
   detailHref?: string;
+  /** 상세 화면 "설치 방법" (한 줄씩) */
+  install?: string[];
+  /** 상세 화면 "시스템 요구사항" (한 줄씩) */
+  requirements?: string[];
   version?: string;
   /** ISO 날짜 (YYYY-MM-DD) */
   updatedAt: string;
@@ -97,7 +100,7 @@ export function youtubeId(url: string): string | null {
 //   title: "내 앱",
 //   summary: "한 줄 소개",
 //   category: "app",                      // app | game | tool | service
-//   platforms: ["windows-portable"],      // windows-portable | windows-installer | mac | web | mobile-web
+//   platforms: ["windows-portable"],      // windows-portable | windows-installer | web | mobile-web
 //   cover: "/projects/covers/my-app.webp",
 //   demo: { kind: "file", src: "/projects/demos/my-app.webm", poster: "/projects/covers/my-app.webp" },
 //   // 또는 demo: { kind: "youtube", url: "https://youtu.be/XXXXXXXXXXX" },

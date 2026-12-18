@@ -152,7 +152,7 @@ function DemoPreview({
 }
 
 /** 썸네일이 없을 때: 가짜 데스크톱 창 ("— □ ×") */
-function WindowFrame({ title }: { title: string }) {
+export function WindowFrame({ title }: { title: string }) {
   return (
     <div className="absolute inset-0 flex flex-col px-4 pt-12 pb-4 sm:px-5 sm:pb-5" aria-hidden>
       <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-border bg-background/70 shadow-sm">

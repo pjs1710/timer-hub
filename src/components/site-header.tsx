@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { AtSign, Search } from "lucide-react";
+import { AtSign } from "lucide-react";
 
+import { CommandPalette } from "@/components/command-palette";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { siteConfig } from "@/config/site";
@@ -21,24 +22,16 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="주요 메뉴" className="flex items-center">
-          <a href="#projects" className={navLink}>
+          {/* 상세 페이지에서도 동작하도록 홈 기준 주소 */}
+          <Link href="/#projects" className={navLink}>
             앱
-          </a>
-          <a href="#contact" className={navLink}>
+          </Link>
+          <Link href="/#contact" className={navLink}>
             문의
-          </a>
+          </Link>
         </nav>
 
-        {/* ⌘K 커맨드 팔레트는 Phase 3에서 연결 */}
-        <button
-          type="button"
-          aria-disabled="true"
-          aria-label="프로젝트 검색 (준비 중)"
-          title="검색 (준비 중)"
-          className={cn(iconButton, "cursor-not-allowed opacity-60")}
-        >
-          <Search className="size-5" aria-hidden />
-        </button>
+        <CommandPalette />
 
         <a
           href={siteConfig.instagram.href}

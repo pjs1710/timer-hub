@@ -51,7 +51,7 @@
 - 모션 duration 200~350ms, prefers-reduced-motion을 따름
 
 ### 5-2. 탐색
-- 필터 칩: 전체 / Windows / Mac / Web / 게임 (layout 애니메이션)
+- 필터 칩: 전체 / Windows / Web / 게임 (layout 애니메이션). Mac은 지원하지 않는다 (2026-12-18 결정)
 - ⌘K / Ctrl+K 커맨드 팔레트: 프로젝트 검색 + 바로 실행/다운로드
 - 데모 영상(§6 `demo`)
     - 카드: 파일 영상이면 muted loop 미리보기. 데스크톱은 hover, 모바일은 화면 진입 시 재생. YouTube면 썸네일만 표시
@@ -92,7 +92,7 @@
 모든 프로젝트는 `src/data/projects.ts` 한 파일에서 관리한다. 항목만 추가하면 카드와 상세 화면이 생겨야 한다.
 
 ```ts
-type Platform = 'windows-portable' | 'windows-installer' | 'mac' | 'web' | 'mobile-web';
+type Platform = 'windows-portable' | 'windows-installer' | 'web' | 'mobile-web';  // Mac 미지원
 type ActionKind = 'download' | 'web' | 'game' | 'docs';
 type Category = 'app' | 'game' | 'tool' | 'service';
 
@@ -119,6 +119,8 @@ interface Project {
   primary: { kind: ActionKind; label: string; href: string };
   downloads?: DownloadAsset[];
   detailHref?: string;     // 외부 문서(Notion 등)를 쓸 때
+  install?: string[];      // 상세 화면 설치 방법
+  requirements?: string[]; // 상세 화면 시스템 요구사항
   version?: string;
   updatedAt: string;       // ISO 날짜
   changelog?: { version: string; date: string; notes: string[] }[];
@@ -186,4 +188,4 @@ interface Project {
 | 날짜 | Phase | 결과 | 다음 할 일 |
 |---|---|---|---|
 | 2026-12-18 | Phase 1 | 완료. Next.js 16.5.3 + Tailwind v4 + shadcn(radix-nova) 초기화, 디자인 토큰(색/간격/radius/모션), data-theme 테마 토글(system/light/dark, 깜빡임 방지 인라인 스크립트), Pretendard Variable, 상단 바/푸터, projects.ts 타입+샘플 3개, vercel.json(framework: nextjs), .mcp.json. typecheck/lint/build 통과, 360/768/1440px 가로 넘침 없음, 터치 타깃 44px, 키보드 탭 순서 확인 | Phase 2: 히어로, 업데이트 타임라인, 필터 칩, bento 그리드, stagger (motion 설치) |
-| 2026-12-18 | Phase 2 | 완료. 계절 파티클(벚꽃/비/낙엽/눈, 제목 위에 쌓임, 치우기 버튼, 계절 선택 메뉴), 히어로+마스코트 placeholder, 업데이트 타임라인(지난 방문 이후 점), 필터 칩(layoutId), bento 그리드(큰 카드 2×2), 데모 영상 미리보기(데스크톱 hover/모바일 화면 진입), stagger 등장. 프로젝트 0개면 빈 상태. 개발 전용 `/dev/preview`(가상 데이터, 프로덕션 404). 차이: 카드 제목은 섹션 h2 아래라 h3, 썸네일 blur placeholder 대신 bg-muted | Phase 3: /projects/[slug], 데모 영상 플레이어, 모달/바텀시트, shared element 전환, 커맨드 팔레트 |
+| 2026-12-18 | Phase 2 | 완료. 계절 파티클(벚꽃/비/낙엽/눈, 제목 위에 쌓임, 치우기 버튼, 계절 선택 메뉴), 히어로+마스코트 placeholder, 업데이트 타임라인(지난 방문 이후 점), 필터 칩(layoutId), bento 그리드(큰 카드 2×2), 데모 영상 미리보기(데스크톱 hover/모바일 화면 진입), stagger 등장. 프로젝트 0개면 빈 상태. 개발 전용 `/dev/preview`(가상 데이터, 프로덕션 404). 차이: 카드 제목은 섹션 h2 아래라 h3, 썸네일 blur placeholder 대신 bg-muted | Phase 3: /projects/[slug], 데모 영상 플레이어, 모달/바텀시트, shared element 전환, 커맨드 팔레트 || 2026-12-18 | Phase 3 | 완료. Mac 제거(타입·필터·샘플), /projects/[slug] 정적 생성(0개면 placeholder→404), 상세 화면(데모 플레이어: 파일 controls / YouTube는 클릭 시 youtube-nocookie 로드, 다운로드·해시 표시·설치 방법·요구사항·변경 이력), intercepting route 모달(데스크톱 Dialog, 768px 미만 vaul 바텀시트, 닫기·Esc·스와이프·뒤로가기 → router.back), React `<ViewTransition>` shared element(썸네일·제목, 모바일 시트는 morph 없음, reduced-motion 시 0s), ⌘K/Ctrl+K 커맨드 팔레트(상세 열기 + 바로 실행). 개발 모드에서는 상세·검색에 가상 프로젝트 포함. 알려진 점: 개발 서버에서 instant-navigation 경고(`instant = false`가 적용되지 않음, 개발 전용·빌드 무관), 없는 slug는 스트리밍 특성상 404 화면이지만 HTTP 200 + noindex | Phase 4: OS 감지, 인앱 브라우저 배너, PC에서 열기, 토스트, 해시 복사, 분석 이벤트 |

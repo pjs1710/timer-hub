@@ -191,3 +191,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ─────────────────────────────────────────────
+ * 카드 → 상세 shared element 전환 (React <ViewTransition share="morph">)
+ * ───────────────────────────────────────────── */
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--motion-ease-standard);
+}
+/* 전환 중에도 클릭이 사라지지 않게 */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
