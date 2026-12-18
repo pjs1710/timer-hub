@@ -186,3 +186,4 @@ interface Project {
 | 날짜 | Phase | 결과 | 다음 할 일 |
 |---|---|---|---|
 | 2026-12-18 | Phase 1 | 완료. Next.js 16.5.3 + Tailwind v4 + shadcn(radix-nova) 초기화, 디자인 토큰(색/간격/radius/모션), data-theme 테마 토글(system/light/dark, 깜빡임 방지 인라인 스크립트), Pretendard Variable, 상단 바/푸터, projects.ts 타입+샘플 3개, vercel.json(framework: nextjs), .mcp.json. typecheck/lint/build 통과, 360/768/1440px 가로 넘침 없음, 터치 타깃 44px, 키보드 탭 순서 확인 | Phase 2: 히어로, 업데이트 타임라인, 필터 칩, bento 그리드, stagger (motion 설치) |
+| 2026-12-18 | Phase 2 | 완료. 계절 파티클(벚꽃/비/낙엽/눈, 제목 위에 쌓임, 치우기 버튼, 계절 선택 메뉴), 히어로+마스코트 placeholder, 업데이트 타임라인(지난 방문 이후 점), 필터 칩(layoutId), bento 그리드(큰 카드 2×2), 데모 영상 미리보기(데스크톱 hover/모바일 화면 진입), stagger 등장. 프로젝트 0개면 빈 상태. 개발 전용 `/dev/preview`(가상 데이터, 프로덕션 404). 차이: 카드 제목은 섹션 h2 아래라 h3, 썸네일 blur placeholder 대신 bg-muted | Phase 3: /projects/[slug], 데모 영상 플레이어, 모달/바텀시트, shared element 전환, 커맨드 팔레트 |

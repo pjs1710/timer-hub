@@ -34,3 +34,6 @@ Thumbs.db
 
 # logs
 *.log
+
+# dev-only sample media for /dev/preview
+/public/dev-samples/
