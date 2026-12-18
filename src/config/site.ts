@@ -1,19 +1,19 @@
 /**
- * 사이트 전역 설정. 공개 배포 전에 TODO 값을 실제 값으로 바꾼다.
+ * 사이트 전역 설정.
  */
 export const siteConfig = {
   name: "timer-hub",
   title: "timer-hub — 토이 프로젝트 모음",
   description: "직접 만든 Windows 앱, 웹앱, 미니게임을 한곳에서 내려받고 실행해 보세요.",
-  // TODO: 실제 인스타그램 핸들로 교체
   instagram: {
-    handle: "your.instagram",
-    href: "https://www.instagram.com/your.instagram/",
+    handle: "j_5eong2",
+    href: "https://www.instagram.com/j_5eong2/",
   },
-  // TODO: 실제 문의 이메일로 교체
-  email: "hello@example.com",
+  /** 문의 이메일 (Contact 섹션에 순서대로 표시) */
+  emails: ["timer973@naver.com", "jaeseong1710@gmail.com"],
   github: {
     user: "pjs1710",
+    href: "https://github.com/pjs1710",
   },
 } as const;
 

@@ -1,4 +1,4 @@
-import { Hammer, Mail } from "lucide-react";
+import { FolderGit2, Hammer, Mail } from "lucide-react";
 
 import type { Project } from "@/data/projects";
 import { Hero } from "@/components/home/hero";
@@ -24,7 +24,7 @@ export function HomeContent({ projects }: { projects: Project[] }) {
         <h2 id="contact-title" data-pile className="text-xl font-semibold sm:text-2xl">
           문의
         </h2>
-        <p className="mt-3 text-muted-foreground">버그 제보나 아이디어는 인스타그램 DM 또는 이메일로 보내 주세요.</p>
+        <p className="mt-3 text-muted-foreground">버그 제보나 아이디어는 인스타그램 DM 또는 이메일로 보내 주세요. 소스 코드는 GitHub에 있어요.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
             href={siteConfig.instagram.href}
@@ -34,12 +34,26 @@ export function HomeContent({ projects }: { projects: Project[] }) {
           >
             인스타그램 DM 보내기
           </a>
+          {siteConfig.emails.map((email) => (
+            <a
+              key={email}
+              href={`mailto:${email}`}
+              className="inline-flex h-touch min-w-0 items-center gap-2 rounded-lg border border-border px-5 text-sm font-medium transition-colors duration-fast hover:bg-muted"
+            >
+              <Mail className="size-4 shrink-0" aria-hidden />
+              <span className="sr-only">이메일 </span>
+              <span className="truncate">{email}</span>
+            </a>
+          ))}
           <a
-            href={`mailto:${siteConfig.email}`}
-            className="inline-flex h-touch items-center gap-2 rounded-lg border border-border px-5 text-sm font-medium transition-colors duration-fast hover:bg-muted"
+            href={siteConfig.github.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-touch min-w-0 items-center gap-2 rounded-lg border border-border px-5 text-sm font-medium transition-colors duration-fast hover:bg-muted"
           >
-            <Mail className="size-4" aria-hidden />
-            {siteConfig.email}
+            <FolderGit2 className="size-4 shrink-0" aria-hidden />
+            <span className="truncate">github.com/{siteConfig.github.user}</span>
+            <span className="sr-only"> (새 창)</span>
           </a>
         </div>
       </section>

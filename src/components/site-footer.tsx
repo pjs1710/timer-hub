@@ -1,4 +1,4 @@
-import { ArrowUp, AtSign } from "lucide-react";
+import { ArrowUp, AtSign, FolderGit2 } from "lucide-react";
 
 import { Logo } from "@/components/logo";
 import { siteConfig } from "@/config/site";
@@ -33,6 +33,10 @@ export async function SiteFooter() {
           >
             <AtSign className="size-4" aria-hidden />
             인스타그램
+          </a>
+          <a href={siteConfig.github.href} target="_blank" rel="noopener noreferrer" className={footerLink}>
+            <FolderGit2 className="size-4" aria-hidden />
+            GitHub
           </a>
           <a href="#top" className={footerLink}>
             <ArrowUp className="size-4" aria-hidden />
