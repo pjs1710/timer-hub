@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * 테마는 <html data-theme="dark|light">로 결정한다.
+ * 첫 페인트 전에 인라인 스크립트(theme-script.tsx)가 값을 넣는다.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ─────────────────────────────────────────────
+ * 디자인 토큰 (CLAUDE.md §5-6)
+ * 색 · 간격 · radius · 모션을 CSS 변수로 정의하고
+ * 아래 @theme inline에서 Tailwind 유틸리티에 연결한다.
+ * ───────────────────────────────────────────── */
+:root {
+  /* 간격 */
+  --space-page-x: 1rem; /* 360px 기준 좌우 여백 */
+  --space-section: 4rem; /* 섹션 사이 */
+  --header-height: 3.5rem;
+  --touch-target: 2.75rem; /* 44px */
+
+  /* radius */
+  --radius: 0.75rem;
+
+  /* 모션: 200~350ms */
+  --duration-fast: 200ms;
+  --duration-base: 280ms;
+  --duration-slow: 350ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.15);
+  --stagger-step: 50ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-page-x: 2rem;
+    --space-section: 6rem;
+    --header-height: 4rem;
+  }
+}
+
+/* 라이트 테마 — WCAG AA: 본문 15.9:1, 보조 텍스트 5.6:1, primary 위 흰 글자 5.5:1 */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #f7f8f9;
+  --foreground: #15191c;
+  --card: #ffffff;
+  --card-foreground: #15191c;
+  --popover: #ffffff;
+  --popover-foreground: #15191c;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #eceff1;
+  --secondary-foreground: #15191c;
+  --muted: #eceff1;
+  --muted-foreground: #5b6670;
+  --accent: #e3f3f0;
+  --accent-foreground: #0b4f4a;
+  --destructive: #c62828;
+  --border: #dde2e6;
+  --input: #cfd6db;
+  --ring: #0f766e;
+}
+
+/* 다크 테마(기본) — 배경 #191d20. 본문 14.6:1, 보조 텍스트 6.6:1 */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #191d20;
+  --foreground: #eef1f3;
+  --card: #20252a;
+  --card-foreground: #eef1f3;
+  --popover: #20252a;
+  --popover-foreground: #eef1f3;
+  --primary: #7dd3c0;
+  --primary-foreground: #0f1a17;
+  --secondary: #2a3036;
+  --secondary-foreground: #eef1f3;
+  --muted: #262c31;
+  --muted-foreground: #9aa4ad;
+  --accent: #1f3a36;
+  --accent-foreground: #c9f1e8;
+  --destructive: #ff8a80;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #7dd3c0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-heading: var(--font-sans);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.33);
+  --radius-2xl: calc(var(--radius) * 1.67);
+  --radius-3xl: calc(var(--radius) * 2);
+
+  --ease-standard: var(--motion-ease-standard);
+  --ease-emphasized: var(--motion-ease-emphasized);
+
+  --spacing-page-x: var(--space-page-x);
+  --spacing-section: var(--space-section);
+  --spacing-header: var(--header-height);
+  --spacing-touch: var(--touch-target);
+}
+
+/* 모션 duration 유틸리티 */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+  animation-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+  animation-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+  animation-duration: var(--duration-slow);
+}
+
+/* 페이지 좌우 여백 + 최대 폭 컨테이너 */
+@utility container-page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--space-page-x);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: calc(var(--header-height) + 0.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* 한글은 어절 단위로 줄바꿈 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* 키보드 포커스 링 */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* reduced-motion: 모든 애니메이션·전환을 사실상 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

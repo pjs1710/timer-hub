@@ -1,0 +1,171 @@
+# CLAUDE.md — 토이 프로젝트 허브 사이트
+
+## 0. 이 문서 사용법
+- 이 파일은 프로젝트 루트에 둔다. Claude Code가 세션마다 자동으로 읽는다.
+- 첫 세션 시작 프롬프트: "CLAUDE.md를 읽고 Phase 1부터 진행해. 각 Phase가 끝나면 검수 결과를 보고하고 멈춰."
+- Phase를 끝낼 때마다 §9 진행 로그를 갱신한다.
+
+## 1. 프로젝트 개요
+- 목적: 직접 만든 토이 프로젝트(Windows 앱, 웹앱, 미니게임)를 무료로 배포하고 관리하는 링크 허브 겸 포트폴리오
+- 유입 경로: 인스타그램 프로필 링크 → 모바일 인앱 브라우저 방문이 대부분
+- 참고 사이트: hyeon-bit.vercel.app
+    - 가져올 것: 정보 구조만 (원페이지, 상단 바, 히어로, 프로젝트 카드 목록, Contact, 푸터)
+    - 차별화할 것: 화면 전환, 기기에 맞는 다운로드 흐름, 인앱 브라우저 대응, 탐색 UX (§5)
+
+## 2. 절대 규칙 (저작권)
+- 기존 애니메이션/만화/게임 캐릭터, 로고, 상표(예: 치이카와/먼작귀, 귀멸의 칼날)를 코드, 이미지, SVG, 텍스트에 사용하지 않는다.
+    - 치이카와는 원작자와 권리사가 2차 창작을 포괄적으로 허락하는 공식 가이드라인을 공개하지 않았다. 공개 배포하거나 포트폴리오로 쓰면 침해 리스크가 있다.
+- 마스코트, 아이콘, 일러스트는 전부 오리지널로 새로 디자인한다. 기존 캐릭터의 특징적 요소(귀 모양, 얼굴 비율, 색 조합 등)를 조합해 연상되게 만드는 것도 금지.
+- 사용자가 직접 정식 라이선스를 받은 에셋은 `public/licensed/`에만 두고, 공개 저장소에는 커밋하지 않는다(.gitignore).
+
+## 3. 기술 스택
+- Next.js 최신 안정 버전 (App Router), TypeScript strict, Tailwind CSS
+- Vercel 기본 빌드 (static export 사용 안 함, intercepting routes를 쓰기 위해)
+- 애니메이션: motion (구 Framer Motion)
+- UI 기본 컴포넌트: shadcn/ui (Dialog, Drawer, Command, Toast, Tabs)
+- 폰트: Pretendard Variable, 숫자는 tabular-nums
+- 분석: Vercel Web Analytics + 다운로드 클릭 커스텀 이벤트
+- 개발 환경: IntelliJ IDEA 2026.1 이상 (무료 JS/TS/React 지원), Claude Code JetBrains 플러그인
+- 패키지 매니저: pnpm (없으면 npm)
+
+## 4. 페이지 구조
+1. 상단 바 (sticky): 로고, 앱(#projects), 문의(#contact), 인스타그램, 테마 토글, ⌘K 검색 버튼
+2. 히어로: H1 인사말 + 한 줄 소개 + 오리지널 마스코트 인터랙션 (§5-5)
+3. 최근 업데이트 타임라인 (§5-4)
+4. 프로젝트: 필터 칩 + bento 그리드 (대표 1~2개는 큰 카드)
+5. Contact: 인스타그램 DM 안내, mailto 이메일
+6. 푸터: 로고, © 연도, 인스타그램, 맨 위로
+7. /projects/[slug]: 상세 화면. 직접 접근하면 전체 페이지, 목록에서 열면 모달/바텀시트
+
+### 프로젝트 카드
+- 썸네일(16:9 WebP, lazy, blur placeholder). 썸네일이 없으면 가짜 데스크톱 창 프레임("— □ ×")으로 대체
+- 플랫폼 배지, 상태 배지(NEW/UPDATED/임시/지원 종료), H2 제목, 한 줄 설명, 주요 버튼, 상세 보기
+- 외부 링크는 target="_blank" rel="noopener noreferrer"
+
+## 5. UX 요구사항 (차별화 핵심)
+### 5-1. 화면 전환
+- 카드 → 상세: 썸네일과 제목이 상세 화면 헤더로 이어지는 shared element 전환 (motion layoutId, 또는 View Transitions API + 미지원 브라우저는 fade로 대체)
+- 데스크톱은 모달(intercepting route로 URL 유지), 모바일은 바텀시트(스와이프로 닫기, 뒤로가기로 닫힘)
+- 스크롤 진입 시 카드 stagger 등장 (40~60ms, 한 번만 실행)
+- 모션 duration 200~350ms, prefers-reduced-motion을 따름
+
+### 5-2. 탐색
+- 필터 칩: 전체 / Windows / Mac / Web / 게임 (layout 애니메이션)
+- ⌘K / Ctrl+K 커맨드 팔레트: 프로젝트 검색 + 바로 실행/다운로드
+- 미리보기 영상(webm, muted, loop): 데스크톱은 hover, 모바일은 화면 진입 시 재생
+
+### 5-3. 다운로드 흐름
+- User-Agent로 OS를 감지해 맞는 빌드를 주 버튼으로 강조하고, 나머지는 "다른 버전"으로 접기
+- 모바일에서 데스크톱 전용 앱을 열면 다운로드 대신 "PC에서 열기" 안내 (링크 복사 + Web Share API)
+- 인스타그램/카카오톡 인앱 브라우저를 감지하면 상단 배너로 "외부 브라우저에서 열기" 안내 (인앱 브라우저에서는 다운로드가 막히는 경우가 많음)
+- 버튼 옆에 버전, 파일 크기, 업데이트일 표시. 클릭하면 토스트 + SmartScreen 안내 링크
+- 상세 화면: 설치 방법, 시스템 요구사항, 변경 이력, SHA-256 해시(복사 버튼)
+
+### 5-4. 업데이트 피드
+- 히어로 아래 가로 타임라인 (updatedAt 기준 최신 5개)
+- 마지막 방문 이후 업데이트된 카드에 점 표시 (localStorage, 반드시 try/catch로 감쌈)
+
+### 5-5. 히어로 마스코트
+- 오리지널 SVG 마스코트가 커서나 스크롤에 반응
+- 마스코트를 클릭하면 랜덤 프로젝트를 추천하는 이스터에그
+- 계절 파티클 효과는 쓰지 않는다 (참고 사이트와 차별화)
+
+### 5-6. 디자인 토큰과 접근성
+- 다크 기본(#191d20) + 라이트 테마, system 기본값, 첫 렌더에서 테마가 깜빡이지 않게 처리
+- 색, 간격, radius, 모션 duration/easing을 CSS 변수로 정의하고 Tailwind theme에 연결
+- WCAG AA 대비, 키보드 포커스 링, 모달/시트 포커스 트랩, 터치 타깃 44px 이상
+- 모바일 우선. 360px(인스타 인앱 브라우저) 기준으로 검수
+
+## 6. 데이터 모델
+모든 프로젝트는 `src/data/projects.ts` 한 파일에서 관리한다. 항목만 추가하면 카드와 상세 화면이 생겨야 한다.
+
+```ts
+type Platform = 'windows-portable' | 'windows-installer' | 'mac' | 'web' | 'mobile-web';
+type ActionKind = 'download' | 'web' | 'game' | 'docs';
+type Category = 'app' | 'game' | 'tool' | 'service';
+
+interface DownloadAsset {
+  platform: Platform;
+  fileName: string;
+  href: string;        // GitHub Releases latest URL
+  sizeBytes?: number;
+  sha256?: string;
+}
+
+interface Project {
+  slug: string;
+  title: string;
+  summary: string;
+  category: Category;
+  platforms: Platform[];
+  cover?: string;          // /projects/covers/{slug}.webp
+  previewVideo?: string;   // /projects/previews/{slug}.webm
+  primary: { kind: ActionKind; label: string; href: string };
+  downloads?: DownloadAsset[];
+  detailHref?: string;     // 외부 문서(Notion 등)를 쓸 때
+  version?: string;
+  updatedAt: string;       // ISO 날짜
+  changelog?: { version: string; date: string; notes: string[] }[];
+  status?: 'new' | 'updated' | 'temporary' | 'deprecated';
+  featured?: boolean;      // bento 큰 카드
+  order: number;
+  hidden?: boolean;
+}
+```
+
+- 정렬: order 오름차순, 같으면 updatedAt 내림차순. hidden이면 렌더링하지 않음
+- 설치 파일은 저장소에 커밋하지 않는다. `https://github.com/{user}/{repo}/releases/latest/download/{file}` 형태로 연결
+- 샘플 데이터는 가상 프로젝트 3개 (windows-portable, web, mobile-web). 기존 IP 이름은 사용하지 않음
+
+## 7. MCP 구성
+프로젝트 루트의 `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "figma": { "type": "http", "url": "https://mcp.figma.com/mcp" },
+    "shadcn": { "command": "npx", "args": ["shadcn@latest", "mcp"] },
+    "magicui": { "command": "npx", "args": ["-y", "@magicuidesign/mcp@latest"] },
+    "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] },
+    "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
+  }
+}
+```
+
+연결 상태는 Claude Code에서 `/mcp`로 확인한다.
+
+| MCP | 용도 | 사용 시점 |
+|---|---|---|
+| Figma | 시안의 컴포넌트, 변수, 레이아웃 읽기 | Figma 시안이 있을 때. 프레임 URL을 받아 토큰과 레이아웃에 반영 |
+| shadcn | 컴포넌트 검색과 설치 | Dialog, Drawer, Command, Toast 추가 시. props를 추측하지 말고 MCP로 확인 |
+| Magic UI | 애니메이션과 배경 효과 | 히어로와 bento에만 제한적으로 사용 (남발 금지) |
+| Playwright | 반응형과 상호작용 검수 | 각 Phase 끝에 360/768/1440px 확인 |
+| Chrome DevTools | 성능 trace, Core Web Vitals | Phase 4와 배포 전 |
+
+## 8. 작업 Phase
+각 Phase가 끝나면 검수 결과를 보고하고 사용자 확인을 기다린다.
+
+- **Phase 1. 기반**: create-next-app, Tailwind, shadcn init, 디자인 토큰, 테마 토글, 폰트, 레이아웃(상단 바/푸터), projects.ts 타입과 샘플 데이터
+- **Phase 2. 목록**: 히어로(마스코트는 일단 placeholder), 업데이트 타임라인, 필터 칩, bento 카드 그리드, stagger 등장
+- **Phase 3. 상세와 전환**: /projects/[slug] 정적 생성, intercepting route 모달, 모바일 바텀시트, shared element 전환, 커맨드 팔레트
+- **Phase 4. 다운로드 UX**: OS 감지, 인앱 브라우저 배너, PC에서 열기, 토스트, 해시 복사, 분석 이벤트
+- **Phase 5. 마감**: 오리지널 마스코트 인터랙션, 메타데이터/OG 이미지/favicon, README(프로젝트 추가 체크리스트), Vercel 배포
+
+## 9. 완료 기준 (Definition of Done)
+- `pnpm build`, `pnpm lint`, `tsc --noEmit` 통과
+- Playwright: 360/768/1440px 스크린샷에서 레이아웃이 깨지지 않음. 키보드만으로 모든 기능에 접근 가능
+- Chrome DevTools 모바일 trace: LCP 2.5s 이하, CLS 0.1 이하, INP 200ms 이하
+- 이미지, 텍스트, SVG에 기존 IP 요소가 없음 (§2)
+- reduced-motion 환경에서 모든 애니메이션이 꺼지거나 최소화됨
+
+## 10. 코딩 규칙
+- TypeScript strict, any 금지, 컴포넌트 props 타입 명시
+- 서버 컴포넌트가 기본. 인터랙션이 필요한 부분만 'use client'
+- 브라우저 API(localStorage, navigator, matchMedia)는 클라이언트에서만 쓰고, hydration mismatch가 나지 않게 처리
+- 의존성 추가 시 이유를 한 줄로 보고
+- 커밋은 Conventional Commits (feat:, fix:, chore: ...)
+
+## 11. 진행 로그
+| 날짜 | Phase | 결과 | 다음 할 일 |
+|---|---|---|---|
+| 2026-12-18 | Phase 1 | 완료. Next.js 16.5.3 + Tailwind v4 + shadcn(radix-nova) 초기화, 디자인 토큰(색/간격/radius/모션), data-theme 테마 토글(system/light/dark, 깜빡임 방지 인라인 스크립트), Pretendard Variable, 상단 바/푸터, projects.ts 타입+샘플 3개, vercel.json(framework: nextjs), .mcp.json. typecheck/lint/build 통과, 360/768/1440px 가로 넘침 없음, 터치 타깃 44px, 키보드 탭 순서 확인 | Phase 2: 히어로, 업데이트 타임라인, 필터 칩, bento 그리드, stagger (motion 설치) |

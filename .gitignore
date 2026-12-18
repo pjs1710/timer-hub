@@ -1,0 +1,36 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.pnpm-store/
+
+# testing
+/coverage
+/test-results
+/playwright-report
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env (opt-in example only)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# licensed assets (CLAUDE.md §2: never commit)
+/public/licensed/
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
+*.pem
+
+# logs
+*.log
